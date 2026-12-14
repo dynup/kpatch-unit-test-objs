@@ -1,0 +1,13 @@
+#!/bin/bash
+source $KPATCH_TEST_LIBRARY
+
+# Only the one genuinely-changed function (unrelated) is included.
+assert_num_funcs 1
+
+# select_regs and the static arrays a/b/c it reaches only through CSWTCH.1
+# are unchanged: the content/section fallbacks must correlate them so they
+# are dropped, not dragged into the output.                                    
+if readelf --sections --wide "$1" | grep -qE '\.rodata\.(CSWTCH|[abc])\.'; then
+        echo "$1: CSWTCH/static section unexpectedly included in output" 1>&2
+        exit 1
+fi
